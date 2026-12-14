@@ -1,44 +1,34 @@
 #!/usr/bin/env python3
-"""The funniest one-line late excuse, inside the 160-character gate."""
+"""Entry for The Funniest One-Line Late Excuse on make.fun.
+
+Writes a single-sentence excuse (1-160 characters) to /output/entry.txt.
+Set ENTRY_OUTPUT to override the destination, e.g. for local testing.
+"""
 
 import os
+import stat
 import sys
 
 EXCUSE = (
-    "Sorry I'm late: my alarm clock and I are in a situationship — "
-    "it keeps promising 7 a.m. and showing up whenever it feels like it."
+    "Sorry I'm late: I set five alarms, and they unionized "
+    "and negotiated a later start time."
 )
 
-MAX_CHARS = 160
 
+def main() -> int:
+    output_path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 
-def tidy(text):
-    """Flatten to a single line and respect the character cap."""
-    line = " ".join(text.split())
-    return line[:MAX_CHARS].rstrip() if len(line) > MAX_CHARS else line
-
-
-def save(line):
-    """Persist the excuse for the sealed scorer; failures only warn."""
-    target = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
     try:
-        folder = os.path.dirname(target)
-        if folder:
-            os.makedirs(folder, exist_ok=True)
-        with open(target, "w", encoding="utf-8") as fh:
-            fh.write(line + "\n")
-        try:
-            os.chmod(target, 0o644)
-        except OSError:
-            pass
-    except OSError as err:
-        print(f"warning: cannot write {target}: {err}", file=sys.stderr)
+        parent = os.path.dirname(output_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(output_path, "w", encoding="utf-8") as handle:
+            handle.write(EXCUSE + "\n")
+        os.chmod(output_path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    except OSError as error:
+        print(f"warning: could not write {output_path}: {error}", file=sys.stderr)
 
-
-def main():
-    line = tidy(EXCUSE)
-    save(line)
-    print(line)
+    print(EXCUSE)
     return 0
 
 
